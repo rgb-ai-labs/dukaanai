@@ -6,9 +6,13 @@
 
 ---
 
-## Current Status
+## Current Position
+- **Phase**: 1 — Foundation
+- **Plan**: Planning complete (2 plans across 2 waves)
+- **Status**: ✅ Ready for execution
 
-Project initialized. SPEC and ROADMAP finalized. Ready to begin Phase 1: Foundation.
+## Next Steps
+1. `/execute 1` — Run Phase 1 plans
 
 ## Active Decisions
 
@@ -16,6 +20,13 @@ Project initialized. SPEC and ROADMAP finalized. Ready to begin Phase 1: Foundat
 - MVP has no auth, no payments — core loop only
 - WhatsApp bot deferred to Phase 2 / V2
 - Domain: placeholder `localhost:3000/shops/[slug]` for MVP
+
+## Phase 1 Plans
+
+| Plan | Wave | Name | Status |
+|------|------|------|--------|
+| 1.1 | 1 | Next.js Scaffold + Dependencies + Environment | ⬜ Not Started |
+| 1.2 | 2 | Page Routes, API Stubs & Supabase Schema | ⬜ Not Started |
 
 ## Blockers
 
