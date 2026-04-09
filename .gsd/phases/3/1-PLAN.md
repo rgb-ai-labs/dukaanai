@@ -13,17 +13,18 @@ Build the real extraction logic that replaces the stub in `/api/extract`. After 
 - `.gsd/phases/3/REQUIREMENTS.md` — All 5 Hinglish patterns, output schema, confidence rules
 - `types/shop.ts` — `Shop`, `Product`, `ExtractionResult` interfaces
 - `app/api/extract/route.ts` — Current stub to be replaced
-- `@anthropic-ai/sdk` — Already installed (Phase 1)
+- `@google/generative-ai` — Installed instead of Anthropic SDK
 
 ## Architecture Decision: Tool Use vs Prompt JSON
 
-Use **system prompt + JSON mode** (not `tool_use`) for simplicity:
+Use **system prompt + JSON mode** for simplicity:
 - System prompt instructs Gemini to respond ONLY with valid JSON
 - User message is the transcript
+- `responseMimeType: 'application/json'` guarantees JSON output
 - `JSON.parse()` on the response
 - If parse fails → log + return `{ shop: {}, needs: ['shop_name', 'phone_number'], confidence: 0 }`
 
-**Model**: `gemini-2.0-flash` — fast (< 2s), cheapest Haiku tier, accurate for structured extraction.
+**Model**: `gemini-2.0-flash` — fast, accurate, supports `application/json` natively.
 
 ---
 
@@ -37,10 +38,11 @@ Use **system prompt + JSON mode** (not `tool_use`) for simplicity:
 
     ```ts
     // lib/gemini/extractShop.ts
-    import Anthropic from '@anthropic-ai/sdk'
+    import { GoogleGenerativeAI } from '@google/generative-ai'
     import type { ExtractionResult } from '@/types/shop'
 
-    const client = new Anthropic({ apiKey: process.env.GEMINI_API_KEY })
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' })
 
     const SYSTEM_PROMPT = `You are an expert at extracting structured information from Indian shop owner descriptions.
     The input will be in Hindi, Hinglish (Hindi+English mix), or English.
@@ -125,33 +127,30 @@ Use **system prompt + JSON mode** (not `tool_use`) for simplicity:
     - Empty array if both critical fields are present.`
 
     export async function extractShop(transcript: string): Promise<ExtractionResult> {
-      let raw: string
+      let raw: string = ''
 
       try {
-        const message = await client.messages.create({
-          model: 'gemini-2.0-flash',
-          max_tokens: 1024,
-          temperature: 0,
-          system: SYSTEM_PROMPT,
-          messages: [
+        const result = await model.generateContent({
+          contents: [
             {
               role: 'user',
-              content: `Extract shop information from this transcript:\n\n"${transcript}"`,
+              parts: [{ text: \`System Instruction:\\n\${SYSTEM_PROMPT}\\n\\nUser Output Request: Extract shop information from this transcript:\\n\\n"\${transcript}"\` }],
             },
           ],
+          generationConfig: {
+            temperature: 0,
+            responseMimeType: 'application/json',
+          },
         })
 
-        // Extract text from the first content block
-        const block = message.content[0]
-        raw = block.type === 'text' ? block.text : ''
+        raw = result.response.text()
       } catch (err) {
         console.error('[extractShop] Gemini API error:', err instanceof Error ? err.message : 'Unknown')
         throw new Error('Gemini API request failed')
       }
 
-      // Parse JSON — Gemini is instructed to return ONLY JSON
+      // Parse JSON
       try {
-        // Strip accidental markdown code fences if Gemini adds them
         const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/,'').trim()
         const parsed = JSON.parse(cleaned) as ExtractionResult
         return parsed
@@ -176,7 +175,7 @@ Use **system prompt + JSON mode** (not `tool_use`) for simplicity:
   </verify>
   <done>
     - `lib/gemini/extractShop.ts` exists and exports `extractShop`
-    - Uses `gemini-2.0-flash` at temperature 0
+    - Uses `GoogleGenerativeAI` and `gemini-2.0-flash` at temperature 0
     - System prompt covers all 5 Hinglish patterns from REQUIREMENTS.md
     - JSON parse fallback returns safe `ExtractionResult` with both fields in `needs[]`
     - `npx tsc --noEmit` clean
@@ -192,7 +191,7 @@ Use **system prompt + JSON mode** (not `tool_use`) for simplicity:
     ```ts
     // app/api/extract/route.ts
     import type { NextRequest } from 'next/server'
-    import { extractShop } from '@/lib/claude/extractShop'
+    import { extractShop } from '@/lib/gemini/extractShop'
 
     export async function POST(req: NextRequest): Promise<Response> {
       let body: { transcript?: string }
@@ -229,7 +228,7 @@ Use **system prompt + JSON mode** (not `tool_use`) for simplicity:
     Select-String -Path "app/api/extract/route.ts" -Pattern "STUB" -Quiet
   </verify>
   <done>
-    - Route imports `extractShop` from `@/lib/claude/extractShop`
+    - Route imports `extractShop` from `@/lib/gemini/extractShop`
     - No STUB references remain
     - Error wrapped in 502 for Gemini failures
     - Input validation (empty transcript) preserved
@@ -240,7 +239,7 @@ Use **system prompt + JSON mode** (not `tool_use`) for simplicity:
 ## Success Criteria
 - [ ] `lib/gemini/extractShop.ts` exports `extractShop(transcript): Promise<ExtractionResult>`
 - [ ] System prompt covers all 5 Hinglish patterns (number words, digit-by-digit phone, time, units, implicit name)
-- [ ] Gemini model is `gemini-2.0-flash`, temperature 0
+- [ ] Gemini model is `gemini-2.0-flash`, temperature 0, `responseMimeType: application/json`
 - [ ] JSON parse failure returns safe fallback (not a thrown error)
 - [ ] `/api/extract` stub replaced — no STUB references
 - [ ] `npx tsc --noEmit` — 0 errors
