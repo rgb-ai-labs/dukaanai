@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server'
-import { extractShop } from '@/lib/gemini/extractShop'
+import { extractShop } from '@/lib/openai/extractShop'
 
 export async function POST(req: NextRequest): Promise<Response> {
   let body: { transcript?: string }

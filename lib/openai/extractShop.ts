@@ -1,8 +1,7 @@
-import { GoogleGenerativeAI } from '@google/generative-ai'
+import OpenAI from 'openai'
 import type { ExtractionResult } from '@/types/shop'
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
-const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' })
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 
 const SYSTEM_PROMPT = `You are an expert at extracting structured information from Indian shop owner descriptions.
 The input will be in Hindi, Hinglish (Hindi+English mix), or English.
@@ -90,32 +89,29 @@ export async function extractShop(transcript: string): Promise<ExtractionResult>
   let raw: string = ''
 
   try {
-    const result = await model.generateContent({
-      contents: [
-        {
-          role: 'user',
-          parts: [{ text: `System Instruction:\n${SYSTEM_PROMPT}\n\nUser Output Request: Extract shop information from this transcript:\n\n"${transcript}"` }],
-        },
+    const response = await openai.chat.completions.create({
+      model: 'gpt-4o-mini',
+      temperature: 0,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: `Extract shop information from this transcript:\n\n"${transcript}"` },
       ],
-      generationConfig: {
-        temperature: 0,
-        responseMimeType: 'application/json',
-      },
     })
 
-    raw = result.response.text()
+    raw = response.choices[0]?.message.content || ''
   } catch (err) {
-    console.error('[extractShop] Gemini API error:', err instanceof Error ? err.message : 'Unknown')
-    throw new Error('Gemini API request failed')
+    console.error('[extractShop] OpenAI API error:', err instanceof Error ? err.message : 'Unknown')
+    throw new Error('OpenAI API request failed')
   }
 
-  // Parse JSON — Gemini is instructed to return ONLY JSON
+  // Parse JSON — OpenAI is instructed to return ONLY JSON
   try {
     const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/,'').trim()
     const parsed = JSON.parse(cleaned) as ExtractionResult
     return parsed
   } catch {
-    console.error('[extractShop] Failed to parse Gemini response:', raw)
+    console.error('[extractShop] Failed to parse OpenAI response:', raw)
     // Return safe fallback — UI will re-prompt
     return {
       shop: { products: [] },
