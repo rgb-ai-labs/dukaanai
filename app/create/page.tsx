@@ -9,7 +9,8 @@ type Status = 'idle' | 'recording' | 'transcribing' | 'extracting' | 'done' | 'e
 
 export default function CreatePage() {
   const router = useRouter()
-  const [mode, setMode] = useState<Mode>('voice')
+  // "Type karo" active by default per spec
+  const [mode, setMode] = useState<Mode>('text')
   const [status, setStatus] = useState<Status>('idle')
   const [textInput, setTextInput] = useState('')
   const [transcript, setTranscript] = useState('')
@@ -120,7 +121,7 @@ export default function CreatePage() {
 
       if (!res.ok) throw new Error(data.error ?? 'Extraction failed')
 
-      // Pass data to /review via sessionStorage (no auth/DB needed in Phase 4)
+      // Pass data to /review via sessionStorage
       sessionStorage.setItem('dukan_extraction', JSON.stringify(data))
       sessionStorage.setItem('dukan_transcript', text)
 
@@ -144,111 +145,139 @@ export default function CreatePage() {
   // ── Render ──────────────────────────────────────────────────────────────
   return (
     <main className={styles.container}>
-      <h1 className={styles.heading}>Apni Dukaan Batao</h1>
-      <p className={styles.subheading}>
-        Hindi, Hinglish, ya English mein — jo aasaan lage
-      </p>
+      {/* 🟢 Header */}
+      <header className={styles.header}>
+        <div className={styles.logo}>DukaanAI</div>
+        <div className={styles.stepIndicator}>Step 1 of 3</div>
+      </header>
 
-      {/* Mode toggle — hidden during active states */}
-      {status === 'idle' && (
-        <div className={styles.modeToggle}>
-          <button
-            id="btn-voice-mode"
-            className={`${styles.modeBtn} ${mode === 'voice' ? styles.modeBtnActive : ''}`}
-            onClick={() => setMode('voice')}
-          >
-            🎙️ Bol ke Batao
-          </button>
-          <button
-            id="btn-text-mode"
-            className={`${styles.modeBtn} ${mode === 'text' ? styles.modeBtnActive : ''}`}
-            onClick={() => setMode('text')}
-          >
-            ⌨️ Likh ke Batao
-          </button>
-        </div>
-      )}
+      <div className={styles.content}>
+        {/* 🟢 Main Section Headline */}
+        <h1 className={styles.heading}>Apni dukaan ka online page banao</h1>
+        <p className={styles.subheading}>
+          Hindi, Hinglish ya English mein batao — 2 minute mein ready
+        </p>
 
-      {/* ── Voice: idle ── */}
-      {mode === 'voice' && status === 'idle' && (
-        <div className={styles.voiceIdle}>
-          <p className={styles.hint}>
-            Apni dukaan ka naam, kya bechte ho, phone number aur timing batao
-          </p>
-          <button
-            id="btn-start-recording"
-            className={styles.recordBtn}
-            onClick={startRecording}
-          >
-            🎙️ Recording Shuru Karo
-          </button>
-        </div>
-      )}
+        {/* 🟢 Input Mode Toggle */}
+        {status === 'idle' && (
+          <div className={styles.modeToggle}>
+            <button
+              id="btn-text-mode"
+              className={`${styles.modeBtn} ${mode === 'text' ? styles.modeBtnActive : ''}`}
+              onClick={() => setMode('text')}
+            >
+              Type karo
+            </button>
+            <button
+              id="btn-voice-mode"
+              className={`${styles.modeBtn} ${mode === 'voice' ? styles.modeBtnActive : ''}`}
+              onClick={() => setMode('voice')}
+            >
+              Bol ke batao
+            </button>
+          </div>
+        )}
 
-      {/* ── Voice: recording ── */}
-      {status === 'recording' && (
-        <div className={styles.recordingState}>
-          <div className={styles.pulse} />
-          <p className={styles.recordingLabel}>
-            Bol rahe ho... {recordingSeconds}s / 60s
-          </p>
-          <button
-            id="btn-stop-recording"
-            className={styles.stopBtn}
-            onClick={stopRecording}
-          >
-            ⏹ Roko
-          </button>
-        </div>
-      )}
+        {/* ── Text Mode ── */}
+        {mode === 'text' && status === 'idle' && (
+          <div className={styles.inputSection}>
+            <textarea
+              id="shop-description-input"
+              className={styles.textarea}
+              placeholder='Jaise ki —\n"Mera naam hai Sharma Kirana, Gandhi Nagar Raipur mein hoon. Aloo 30 rupaye kilo, pyaaz 25 rupaye..."'
+              value={textInput}
+              onChange={(e) => setTextInput(e.target.value)}
+              rows={6}
+            />
+            {/* 🟢 Suggestion Chips */}
+            <div className={styles.chipsRow}>
+              <span className={styles.chip}>Shop ka naam</span>
+              <span className={styles.chip}>Products & prices</span>
+              <span className={styles.chip}>Timings</span>
+              <span className={styles.chip}>Phone number</span>
+              <span className={styles.chip}>Address (optional)</span>
+            </div>
+            {/* 🟢 CTA Button */}
+            <button
+              id="btn-submit-text"
+              className={styles.primaryCta}
+              onClick={handleTextSubmit}
+              disabled={!textInput.trim()}
+            >
+              Aage badho →
+            </button>
+          </div>
+        )}
 
-      {/* ── Text: idle ── */}
-      {mode === 'text' && status === 'idle' && (
-        <div className={styles.textMode}>
-          <textarea
-            id="shop-description-input"
-            className={styles.textarea}
-            placeholder="Yahan likho: dukaan ka naam, kya bechte ho, phone number, timing..."
-            value={textInput}
-            onChange={(e) => setTextInput(e.target.value)}
-            rows={6}
-          />
-          <button
-            id="btn-submit-text"
-            className={styles.submitBtn}
-            onClick={handleTextSubmit}
-            disabled={!textInput.trim()}
-          >
-            Aage Badho →
-          </button>
-        </div>
-      )}
+        {/* ── Voice Mode ── */}
+        {mode === 'voice' && status === 'idle' && (
+          <div className={styles.voiceIdle}>
+            <button
+              id="btn-start-recording"
+              className={styles.recordBtn}
+              onClick={startRecording}
+            >
+              <span className={styles.micIcon}>🎙️</span>
+              Bolna Shuru Karo
+            </button>
+            <div className={styles.chipsRow} style={{ justifyContent: 'center' }}>
+              <span className={styles.chip}>Shop ka naam</span>
+              <span className={styles.chip}>Products & prices</span>
+            </div>
+          </div>
+        )}
 
-      {/* ── Transcribing (Voice only) ── */}
-      {status === 'transcribing' && (
-        <div className={styles.processing}>
-          <div className={styles.spinner} />
-          <p>Awaaz ko text mein badal rahe hain...</p>
-        </div>
-      )}
+        {/* ── Voice: Recording ── */}
+        {status === 'recording' && (
+          <div className={styles.recordingState}>
+            <div className={styles.pulse} />
+            <p className={styles.recordingLabel}>
+              Bol rahe ho... {recordingSeconds}s / 60s
+            </p>
+            <button
+              id="btn-stop-recording"
+              className={styles.stopBtn}
+              onClick={stopRecording}
+            >
+              ⏹ Roko aur Aage badho
+            </button>
+          </div>
+        )}
 
-      {/* ── Extracting (Both modes) ── */}
-      {status === 'extracting' && (
-        <div className={styles.processing}>
-          <div className={styles.spinner} />
-          <p>Dukaan ki details nikaal rahe hain...</p>
-        </div>
-      )}
+        {/* ── Processing States ── */}
+        {status === 'transcribing' && (
+          <div className={styles.processing}>
+            <div className={styles.spinner} />
+            <p>Awaaz ko text mein badal rahe hain...</p>
+          </div>
+        )}
 
-      {/* ── Error ── */}
-      {status === 'error' && (
-        <div className={styles.errorState}>
-          <p className={styles.errorMsg}>⚠️ {errorMsg}</p>
-          <button id="btn-retry" className={styles.retryBtn} onClick={reset}>
-            Phir se try karo
-          </button>
-        </div>
-      )}
+        {status === 'extracting' && (
+          <div className={styles.processing}>
+            <div className={styles.spinner} />
+            <p>Dukaan ki details AI samajh raha hai...</p>
+          </div>
+        )}
+
+        {/* ── Error ── */}
+        {status === 'error' && (
+          <div className={styles.errorState}>
+            <p className={styles.errorMsg}>⚠️ {errorMsg}</p>
+            <button id="btn-retry" className={styles.retryBtn} onClick={reset}>
+              Phir se try karo
+            </button>
+          </div>
+        )}
+
+        {/* 🟢 Footer Trust Signals */}
+        {status === 'idle' && (
+          <div className={styles.trustSignals}>
+            <span>• Free hai</span>
+            <span>• 2 minute</span>
+            <span>• No coding</span>
+          </div>
+        )}
+      </div>
     </main>
   )
 }
