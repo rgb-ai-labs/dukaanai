@@ -3,12 +3,39 @@ import { createClient } from '@/lib/supabase/server'
 import styles from './storefront.module.css'
 import type { Shop } from '@/types/shop'
 
+import type { Metadata } from 'next'
+
+type Props = {
+  params: Promise<{ slug: string }>
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const supabase = await createClient()
+
+  const { data: dbShop } = await supabase
+    .from('shops')
+    .select('shop_name, tagline, phone_number')
+    .eq('slug', slug)
+    .maybeSingle()
+
+  if (!dbShop) {
+    return {
+      title: 'Shop Not Found | Dukan AI',
+    }
+  }
+
+  const shop = dbShop as Shop
+  return {
+    title: `${shop.shop_name} Storefront | Dukan AI`,
+    description: `Visit ${shop.shop_name}. ${shop.tagline || ''} Call ${shop.phone_number}.`,
+  }
+}
+
 // Next.js 16: params is a Promise — must await it
 export default async function StorefrontPage({
   params,
-}: {
-  params: Promise<{ slug: string }>
-}) {
+}: Props) {
   const { slug } = await params
   const supabase = await createClient()
 

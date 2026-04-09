@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import styles from './create.module.css'
 
 type Mode = 'voice' | 'text'
-type Status = 'idle' | 'recording' | 'processing' | 'done' | 'error'
+type Status = 'idle' | 'recording' | 'transcribing' | 'extracting' | 'done' | 'error'
 
 export default function CreatePage() {
   const router = useRouter()
@@ -69,12 +69,12 @@ export default function CreatePage() {
     if (mediaRecorderRef.current?.state === 'recording') {
       mediaRecorderRef.current.stop()
     }
-    setStatus('processing')
+    setStatus('transcribing')
   }, [])
 
   // ── Call /api/transcribe with audio blob ────────────────────────────────
   const transcribeAudio = async (audioBlob: Blob) => {
-    setStatus('processing')
+    setStatus('transcribing')
     const form = new FormData()
     form.append('audio', audioBlob, 'recording.webm')
 
@@ -103,12 +103,13 @@ export default function CreatePage() {
       return
     }
     setTranscript(trimmed)
-    setStatus('processing')
+    setStatus('extracting')
     await extractAndNavigate(trimmed)
   }
 
   // ── POST transcript to /api/extract → save → navigate to /review ────────
   const extractAndNavigate = async (text: string) => {
+    setStatus('extracting')
     try {
       const res = await fetch('/api/extract', {
         method: 'POST',
@@ -223,11 +224,19 @@ export default function CreatePage() {
         </div>
       )}
 
-      {/* ── Processing (both modes) ── */}
-      {status === 'processing' && (
+      {/* ── Transcribing (Voice only) ── */}
+      {status === 'transcribing' && (
         <div className={styles.processing}>
           <div className={styles.spinner} />
-          <p>Samajh rahe hain...</p>
+          <p>Awaaz ko text mein badal rahe hain...</p>
+        </div>
+      )}
+
+      {/* ── Extracting (Both modes) ── */}
+      {status === 'extracting' && (
+        <div className={styles.processing}>
+          <div className={styles.spinner} />
+          <p>Dukaan ki details nikaal rahe hain...</p>
         </div>
       )}
 
