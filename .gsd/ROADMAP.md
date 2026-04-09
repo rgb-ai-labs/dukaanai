@@ -21,14 +21,14 @@
 ## Phases
 
 ### Phase 1: Foundation
-**Status**: ⬜ Not Started
+**Status**: ✅ Complete
 **Objective**: Set up the Next.js app with Supabase, define the data schema, and create the basic routing shell. No UI, no AI yet — just a working skeleton with DB connected and all routes in place.
 **Deliverables**:
-- Next.js 14 App Router project scaffolded
-- Supabase project and `shops` table created (all fields from SPEC data model)
-- API routes stubbed: `/api/extract`, `/api/publish`
-- Route structure: `/` (landing), `/create` (input), `/review` (preview/edit), `/shops/[slug]` (storefront)
-- Environment variables configured
+- ✅ Next.js 16.2.3 App Router project scaffolded
+- ✅ Supabase `shops` table SQL migration (all 10 fields from SPEC data model)
+- ✅ API routes stubbed: `/api/extract`, `/api/publish`
+- ✅ Route structure: `/`, `/create`, `/review`, `/shops/[slug]`
+- ✅ Environment variables configured (`.env.local` + `.env.example`)
 
 ---
 

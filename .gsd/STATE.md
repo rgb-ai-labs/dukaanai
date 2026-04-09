@@ -7,26 +7,24 @@
 ---
 
 ## Current Position
-- **Phase**: 1 — Foundation
-- **Plan**: Planning complete (2 plans across 2 waves)
-- **Status**: ✅ Ready for execution
+- **Phase**: 1 — Foundation ✅ Complete
+- **Status**: Verified (PASS)
+
+## Last Session Summary
+Phase 1 executed successfully. 2 plans, 6 tasks completed.
+- Next.js 16.2.3 + React 19 scaffolded
+- All routes, API stubs, types, Supabase clients, SQL migration in place
+- Dev server starts clean at localhost:3000 in under 600ms
 
 ## Next Steps
-1. `/execute 1` — Run Phase 1 plans
-
-## Active Decisions
-
-- Stack: Next.js 14 (App Router) + Supabase + Claude API + Sarvam AI STT
-- MVP has no auth, no payments — core loop only
-- WhatsApp bot deferred to Phase 2 / V2
-- Domain: placeholder `localhost:3000/shops/[slug]` for MVP
+1. `/plan 2` — Plan Phase 2: Input Layer (voice + text UI, Sarvam AI STT)
 
 ## Phase 1 Plans
 
 | Plan | Wave | Name | Status |
 |------|------|------|--------|
-| 1.1 | 1 | Next.js Scaffold + Dependencies + Environment | ⬜ Not Started |
-| 1.2 | 2 | Page Routes, API Stubs & Supabase Schema | ⬜ Not Started |
+| 1.1 | 1 | Next.js Scaffold + Dependencies + Environment | ✅ Done |
+| 1.2 | 2 | Page Routes, API Stubs & Supabase Schema | ✅ Done |
 
 ## Blockers
 
