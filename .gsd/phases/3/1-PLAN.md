@@ -4,7 +4,7 @@ plan: 1
 wave: 1
 ---
 
-# Plan 3.1: Claude AI Extraction Layer
+# Plan 3.1: Gemini AI Extraction Layer
 
 ## Objective
 Build the real extraction logic that replaces the stub in `/api/extract`. After this plan, posting a Hinglish shop description transcript returns structured `{ shop, needs[], confidence }` data — with all 5 edge cases from REQUIREMENTS.md handled correctly.
@@ -18,29 +18,29 @@ Build the real extraction logic that replaces the stub in `/api/extract`. After 
 ## Architecture Decision: Tool Use vs Prompt JSON
 
 Use **system prompt + JSON mode** (not `tool_use`) for simplicity:
-- System prompt instructs Claude to respond ONLY with valid JSON
+- System prompt instructs Gemini to respond ONLY with valid JSON
 - User message is the transcript
 - `JSON.parse()` on the response
 - If parse fails → log + return `{ shop: {}, needs: ['shop_name', 'phone_number'], confidence: 0 }`
 
-**Model**: `claude-3-5-haiku-20241022` — fast (< 2s), cheapest Haiku tier, accurate for structured extraction.
+**Model**: `gemini-2.0-flash` — fast (< 2s), cheapest Haiku tier, accurate for structured extraction.
 
 ---
 
 ## Tasks
 
 <task type="auto">
-  <name>Create lib/claude/extractShop.ts — Claude extraction function</name>
-  <files>lib/claude/extractShop.ts</files>
+  <name>Create lib/gemini/extractShop.ts — Gemini extraction function</name>
+  <files>lib/gemini/extractShop.ts</files>
   <action>
     Create a standalone async function `extractShop(transcript: string): Promise<ExtractionResult>`.
 
     ```ts
-    // lib/claude/extractShop.ts
+    // lib/gemini/extractShop.ts
     import Anthropic from '@anthropic-ai/sdk'
     import type { ExtractionResult } from '@/types/shop'
 
-    const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+    const client = new Anthropic({ apiKey: process.env.GEMINI_API_KEY })
 
     const SYSTEM_PROMPT = `You are an expert at extracting structured information from Indian shop owner descriptions.
     The input will be in Hindi, Hinglish (Hindi+English mix), or English.
@@ -129,7 +129,7 @@ Use **system prompt + JSON mode** (not `tool_use`) for simplicity:
 
       try {
         const message = await client.messages.create({
-          model: 'claude-3-5-haiku-20241022',
+          model: 'gemini-2.0-flash',
           max_tokens: 1024,
           temperature: 0,
           system: SYSTEM_PROMPT,
@@ -145,18 +145,18 @@ Use **system prompt + JSON mode** (not `tool_use`) for simplicity:
         const block = message.content[0]
         raw = block.type === 'text' ? block.text : ''
       } catch (err) {
-        console.error('[extractShop] Claude API error:', err instanceof Error ? err.message : 'Unknown')
-        throw new Error('Claude API request failed')
+        console.error('[extractShop] Gemini API error:', err instanceof Error ? err.message : 'Unknown')
+        throw new Error('Gemini API request failed')
       }
 
-      // Parse JSON — Claude is instructed to return ONLY JSON
+      // Parse JSON — Gemini is instructed to return ONLY JSON
       try {
-        // Strip accidental markdown code fences if Claude adds them
+        // Strip accidental markdown code fences if Gemini adds them
         const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/,'').trim()
         const parsed = JSON.parse(cleaned) as ExtractionResult
         return parsed
       } catch {
-        console.error('[extractShop] Failed to parse Claude response:', raw)
+        console.error('[extractShop] Failed to parse Gemini response:', raw)
         // Return safe fallback — UI will re-prompt
         return {
           shop: { products: [] },
@@ -168,15 +168,15 @@ Use **system prompt + JSON mode** (not `tool_use`) for simplicity:
     ```
   </action>
   <verify>
-    Test-Path "lib/claude/extractShop.ts"
+    Test-Path "lib/gemini/extractShop.ts"
     npx tsc --noEmit
-    Select-String -Path "lib/claude/extractShop.ts" -Pattern "claude-3-5-haiku-20241022"
-    Select-String -Path "lib/claude/extractShop.ts" -Pattern "temperature.*0"
-    Select-String -Path "lib/claude/extractShop.ts" -Pattern "needs.*shop_name.*phone_number"
+    Select-String -Path "lib/gemini/extractShop.ts" -Pattern "gemini-2.0-flash"
+    Select-String -Path "lib/gemini/extractShop.ts" -Pattern "temperature.*0"
+    Select-String -Path "lib/gemini/extractShop.ts" -Pattern "needs.*shop_name.*phone_number"
   </verify>
   <done>
-    - `lib/claude/extractShop.ts` exists and exports `extractShop`
-    - Uses `claude-3-5-haiku-20241022` at temperature 0
+    - `lib/gemini/extractShop.ts` exists and exports `extractShop`
+    - Uses `gemini-2.0-flash` at temperature 0
     - System prompt covers all 5 Hinglish patterns from REQUIREMENTS.md
     - JSON parse fallback returns safe `ExtractionResult` with both fields in `needs[]`
     - `npx tsc --noEmit` clean
@@ -231,16 +231,16 @@ Use **system prompt + JSON mode** (not `tool_use`) for simplicity:
   <done>
     - Route imports `extractShop` from `@/lib/claude/extractShop`
     - No STUB references remain
-    - Error wrapped in 502 for Claude failures
+    - Error wrapped in 502 for Gemini failures
     - Input validation (empty transcript) preserved
     - `npx tsc --noEmit` clean
   </done>
 </task>
 
 ## Success Criteria
-- [ ] `lib/claude/extractShop.ts` exports `extractShop(transcript): Promise<ExtractionResult>`
+- [ ] `lib/gemini/extractShop.ts` exports `extractShop(transcript): Promise<ExtractionResult>`
 - [ ] System prompt covers all 5 Hinglish patterns (number words, digit-by-digit phone, time, units, implicit name)
-- [ ] Claude model is `claude-3-5-haiku-20241022`, temperature 0
+- [ ] Gemini model is `gemini-2.0-flash`, temperature 0
 - [ ] JSON parse failure returns safe fallback (not a thrown error)
 - [ ] `/api/extract` stub replaced — no STUB references
 - [ ] `npx tsc --noEmit` — 0 errors

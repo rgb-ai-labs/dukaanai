@@ -1,11 +1,11 @@
-# Phase 3 Requirements: Claude AI Extraction Layer
+# Phase 3 Requirements: Gemini AI Extraction Layer
 
 **Source**: User-specified requirements, 2026-04-09
 **Phase Objective**: Replace the stub `/api/extract` with a real Claude API call that handles real-world Hinglish shop descriptions.
 
 ---
 
-## 5 Hinglish Patterns Claude Must Handle
+## 5 Hinglish Patterns Gemini Must Handle
 
 ### 1. Implicit / Missing Shop Name
 - Input: `"meri dukaan hai, surgical items bechta hoon"`
@@ -79,9 +79,6 @@
 
 ## Implementation Notes
 
-- Use Claude 3.5 Haiku (fast, cheap for structured extraction)
-- Use `tool_use` (function calling) — NOT `messages` text parsing — for guaranteed JSON
-- Alternatively: system prompt + `json` in user prompt + JSON.parse — simpler, still reliable
-- Model: `claude-3-5-haiku-20241022`
-- Max tokens: 1024 (response is small JSON)
-- Temperature: 0 (deterministic extraction)
+- Use Gemini 2.0 Flash via @google/generative-ai
+- Use esponseMimeType: 'application/json' for guaranteed JSON
+- Model: gemini-2.0-flash\n- Temperature: 0 (deterministic extraction)
