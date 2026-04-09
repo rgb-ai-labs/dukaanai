@@ -26,7 +26,7 @@ Build `/api/publish` to accept shop data, generate a unique slug, insert the rec
     2. Generate a base slug using a regex that replaces non-alphanumeric chars with hyphens, lowercase. E.g. "Sharma Medicals" -> "sharma-medicals".
     3. Use `createServiceClient()` from `lib/supabase/server` to bypass RLS for inserts.
     4. Check for collision: `SELECT id FROM shops WHERE slug = '...slug...'`
-       - If exists, append a random string or incremental number to make it unique (e.g. `sharma-medicals-2`).
+       - If exists, append a 4-character random alphanumeric suffix (e.g. `sharma-medicals-k7x2`). Generate it with `Math.random().toString(36).substring(2,6)`.
     5. POST the new shop into the Supabase `shops` table.
     6. Return `{ slug: confirmedUniqueSlug }` on success.
   </action>
