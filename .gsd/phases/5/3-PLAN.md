@@ -20,7 +20,7 @@ To ensure that all views are pixel-perfect and completely resilient to mobile in
   <name>Configure Global HTML Layout restrictions</name>
   <files>app/layout.tsx</files>
   <action>
-    1. Ensure `<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">` exists to prevent mobile zoom-in issues when users tap into inputs.
+    1. Ensure `<meta name="viewport" content="width=device-width, initial-scale=1">` exists to maintain responsive scaling correctly without breaking mobile browser accessibility guidelines.
     2. Confirm standard `lang="hi"` configuration is present.
   </action>
   <verify>
