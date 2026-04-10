@@ -4,10 +4,12 @@ import styles from './home.module.css'
 export default function HomePage() {
   return (
     <main className={styles.container}>
-      {/* 🟢 Hero Section */}
       <section className={styles.hero}>
         <header className={styles.heroHeader}>
-          <div className={styles.logo}>DukaanAI</div>
+          <div className={styles.logoContainer}>
+            <div className={styles.logo}>DukaanAI</div>
+            <div className={styles.poweredBy}>Powered by Agentica AI labs</div>
+          </div>
           <div className={styles.langToggle}>हिंदी / EN</div>
         </header>
         

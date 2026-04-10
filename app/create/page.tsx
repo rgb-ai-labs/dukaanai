@@ -147,7 +147,10 @@ export default function CreatePage() {
     <main className={styles.container}>
       {/* 🟢 Header */}
       <header className={styles.header}>
-        <div className={styles.logo}>DukaanAI</div>
+        <div className={styles.logoContainer}>
+          <div className={styles.logo}>DukaanAI</div>
+          <div className={styles.poweredBy}>Powered by Agentica AI labs</div>
+        </div>
         <div className={styles.stepIndicator}>Step 1 of 3</div>
       </header>
 
