@@ -16,7 +16,15 @@ You MUST respond with ONLY valid JSON — no explanation, no markdown, just the 
     "opening_hours": string | null,
     "products": [{ "name": string, "price": number | null, "unit": string | null }],
     "address": string | null,
-    "tagline": string | null
+    "tagline": string | null,
+    "about_us": string | null,
+    "features": string[],
+    "testimonials": [{ "name": string, "text": string, "rating": number }],
+    "metadata": {
+      "faculty": [{ "name": string, "subject": string, "experience": string }] | undefined,
+      "results": [{ "name": string, "exam": string, "score_or_rank": string }] | undefined,
+      "batches": [{ "name": string, "timing": string, "duration": string }] | undefined
+    } | undefined
   },
   "needs": string[],
   "confidence": number
@@ -87,12 +95,31 @@ You MUST respond with ONLY valid JSON — no explanation, no markdown, just the 
   beauty parlour / parlour / makeup / mehendi / facial → "Beauty Parlour"
   yoga / meditation / classes → "Yoga & Wellness"
   laundry / dry clean / ironing / kapde → "Laundry Service"
-  coaching / tuition / classes / padhai → "Coaching & Tuition"
+  coaching / tuition / classes / padhai / institute → "Coaching & Tuition"
   tailor / stitching / silai / kapda silna → "Tailor"
   photocopy / printing / lamination / typing → "Print & Photocopy"
   courier / parcel / delivery → "Courier Service"
   repair / mend / fix / electrician / plumber → "Repair Service"
 - If unclear → null.
+
+### metadata (Specialized Industry Fields)
+- If shop_category is inferred as "Coaching & Tuition":
+  Generate the following arrays in \`metadata\` based on the context (invent professional examples if missing from input):
+  - \`faculty\`: Expert teachers e.g. [{"name": "Rahul Sir", "subject": "Mathematics", "experience": "10+ Years"}]
+  - \`results\`: Past achievements e.g. [{"name": "Neha Sharma", "exam": "JEE Main", "score_or_rank": "AIR 245"}]
+  - \`batches\`: Course timings e.g. [{"name": "Class 10 CBSE", "timing": "4:00 PM - 5:30 PM", "duration": "1 Year"}]
+
+### about_us (Professional Copy)
+- Generate a highly professional 2-3 sentence "About Us" description for the business based on the transcript.
+- If they mention years of experience, quality, or specialisations, weave it in.
+- Write it enthusiastically in English.
+
+### features (Trust Elements)
+- Extract or infer 3-4 short phrases that act as trust badges or key highlights (e.g., "10+ Years Experience", "Premium Quality", "Home Delivery Available", "A/C Classes").
+
+### testimonials (Social Proof)
+- Generate 2 realistic, professional sample customer testimonials that match the business type (e.g. for a Salon: "Amazing haircut and very friendly staff."). 
+- Include a random Indian first name for each, and a rating of 5.
 
 ### confidence
 - 1.0: shop_name + phone_number both found + 3+ optional fields

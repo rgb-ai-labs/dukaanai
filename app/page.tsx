@@ -1,76 +1,142 @@
+'use client'
+
+import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import styles from './home.module.css'
+import { useLanguage } from '@/lib/i18n/LanguageContext'
+import { Language } from '@/lib/i18n/dictionaries'
+
+function CustomLangSelector({ language, setLanguage }: { language: Language, setLanguage: (l: Language) => void }) {
+  const [isOpen, setIsOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        setIsOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [ref])
+
+  const options = [
+    { value: 'en', label: 'English' },
+    { value: 'hi', label: 'हिंदी' },
+    { value: 'hin', label: 'Hinglish' },
+  ]
+
+  const currentLabel = options.find(o => o.value === language)?.label || 'Hinglish'
+
+  return (
+    <div className={styles.customDropdown} ref={ref}>
+      <button
+        className={styles.dropdownBtn}
+        onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        aria-label="Change language"
+      >
+        🌐 {currentLabel}
+        <span className={styles.dropdownArrow} style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>▼</span>
+      </button>
+
+      {isOpen && (
+        <div className={styles.dropdownMenu}>
+          {options.map(opt => (
+            <button
+              key={opt.value}
+              className={`${styles.dropdownItem} ${language === opt.value ? styles.dropdownItemActive : ''}`}
+              onClick={() => {
+                setLanguage(opt.value as Language)
+                setIsOpen(false)
+              }}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export default function HomePage() {
+  const { language, setLanguage, t } = useLanguage()
+
   return (
     <main className={styles.container}>
       <section className={styles.hero}>
-        <header className={styles.heroHeader}>
-          <div className={styles.logoContainer}>
-            <div className={styles.logo}>DukaanAI</div>
-            <div className={styles.poweredBy}>Powered by Agentica AI labs</div>
-          </div>
-          <div className={styles.langToggle}>हिंदी / EN</div>
-        </header>
-        
-        <div className={styles.heroTag}>Free for Indian shop owners</div>
-        <h1 className={styles.heroTitle}>Apni dukaan ko online le aao 2 minute mein</h1>
-        <p className={styles.heroSubtitle}>
-          Bas bol do ya type karo — naam, products, timings.<br/>
-          Hum banate hain aapka online storefront.
-        </p>
+        <div className={styles.heroInner}>
+          <header className={styles.heroHeader}>
+            {/* ── Premium branded logo ── */}
+            <div className="brandLogo brandLogo--light">
+              <div className="brandLogoIcon">D</div>
+              <div className="brandLogoText">
+                <span className="brandLogoName">DukaanAI</span>
+                <span className="brandLogoPowered">{t.home.poweredBy}</span>
+              </div>
+            </div>
+            <CustomLangSelector language={language as Language} setLanguage={setLanguage} />
+          </header>
 
-        <Link href="/create" className={styles.primaryCta}>
-          Abhi shuru karo — Free hai
-        </Link>
+          <div className={styles.heroTag}>{t.home.heroTag}</div>
+          <h1 className={styles.heroTitle}>{t.home.heroTitle}</h1>
+          <p className={styles.heroSubtitle}>
+            {t.home.heroSubtitle1}
+            <br />
+            {t.home.heroSubtitle2}
+          </p>
 
-        <div className={styles.trustPills}>
-          <div className={styles.pill}>
-            <strong>2 min</strong>
-            <span>Mein ready</span>
-          </div>
-          <div className={styles.pill}>
-            <strong>Hindi</strong>
-            <span>Mein bolo</span>
-          </div>
-          <div className={styles.pill}>
-            <strong>Free</strong>
-            <span>Hamesha</span>
+          <Link href="/create" className={styles.primaryCta}>
+            {t.home.primaryCta}
+          </Link>
+
+          <div className={styles.trustPills}>
+            <div className={styles.pill}>
+              <strong>{t.home.pill1Top}</strong>
+              <span>{t.home.pill1Bot}</span>
+            </div>
+            <div className={styles.pill}>
+              <strong>{t.home.pill2Top}</strong>
+              <span>{t.home.pill2Bot}</span>
+            </div>
+            <div className={styles.pill}>
+              <strong>{t.home.pill3Top}</strong>
+              <span>{t.home.pill3Bot}</span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 🟢 “Kaise kaam karta hai” Section */}
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Kaise kaam karta hai?</h2>
+        <h2 className={styles.sectionTitle}>{t.home.howItWorksTitle}</h2>
         <div className={styles.timeline}>
           <div className={styles.timelineItem}>
             <div className={styles.circle}>1</div>
             <div className={styles.timelineContent}>
-              <h3>Apni dukaan describe karo</h3>
-              <p>Hindi ya Hinglish mein — naam, products, prices, timings</p>
+              <h3>{t.home.step1Title}</h3>
+              <p>{t.home.step1Desc}</p>
             </div>
           </div>
           <div className={styles.timelineItem}>
             <div className={styles.circle}>2</div>
             <div className={styles.timelineContent}>
-              <h3>AI samjhega aur banayega</h3>
-              <p>Automatically storefront ready karega</p>
+              <h3>{t.home.step2Title}</h3>
+              <p>{t.home.step2Desc}</p>
             </div>
           </div>
           <div className={styles.timelineItem}>
             <div className={styles.circle}>3</div>
             <div className={styles.timelineContent}>
-              <h3>WhatsApp pe share karo</h3>
-              <p>Link + QR code</p>
+              <h3>{t.home.step3Title}</h3>
+              <p>{t.home.step3Desc}</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 🟢 Categories Section */}
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Har dukaan ke liye</h2>
+        <h2 className={styles.sectionTitle}>{t.home.forEveryShopTitle}</h2>
         <div className={styles.grid}>
           <div className={styles.catCard} style={{ backgroundColor: '#ecfdf5' }}>
             <div className={styles.catIcon}>🛒</div>
@@ -105,34 +171,32 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 🟢 Testimonial Section */}
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Log kya kehte hain</h2>
+        <h2 className={styles.sectionTitle}>{t.home.testimonialsTitle}</h2>
         <div className={styles.testiCard}>
           <p className={styles.testiQuote}>
-            "Mujhe lagta tha website banana mushkil hota hai. DukaanAI se 2 minute mein ho gaya — Hindi mein bola aur page ready!"
+            {t.home.testiQuote}
           </p>
           <div className={styles.testiUser}>
             <div className={styles.avatar}>RS</div>
             <div>
-              <span className={styles.userName}>Ramesh Sharma</span>
-              <span className={styles.userShop}>Sharma Kirana, Raipur</span>
+              <span className={styles.userName}>{t.home.testiUserName}</span>
+              <span className={styles.userShop}>{t.home.testiUserShop}</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 🟢 Final CTA Section */}
       <section className={styles.section}>
         <div className={styles.finalCtaBox}>
-          <h2>Aaj hi shuru karo</h2>
-          <p>Free hai — koi coding nahi, koi design nahi</p>
+          <h2>{t.home.finalCtaTitle}</h2>
+          <p>{t.home.finalCtaDesc}</p>
           <Link href="/create" className={styles.finalBtn}>
-            Apna storefront banao
+            {t.home.finalBtn}
           </Link>
         </div>
         <footer className={styles.appFooter}>
-          Made with love for Indian shop owners by <strong style={{ color: 'var(--primary)' }}>DukaanAI</strong>
+          {t.home.footerMadeWithLove} <strong style={{ color: 'var(--primary)' }}>DukaanAI</strong>
         </footer>
       </section>
     </main>

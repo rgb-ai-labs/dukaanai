@@ -1,15 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
 :root {
-  --background: #F8FAF9;
-  --foreground: #1e293b;
-  --primary: #0F6E56;
-  --primary-hover: #0a5240;
-  --border: #e2e8f0;
+  --background: #f0fdf4;
+  --foreground: #022c22;
+  --primary: #10b981;
+  --primary-hover: #059669;
+  --primary-gradient: linear-gradient(135deg, #10b981 0%, #047857 100%);
+  --primary-glow: rgba(16, 185, 129, 0.45);
+  --secondary: #34d399;
+  --border: rgba(16, 185, 129, 0.15);
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-shadow: 0 8px 32px 0 rgba(4, 120, 87, 0.12);
+
+  /* ── Shared spacing tokens ─────────────────────────── */
+  --page-gutter: 20px;
+  --section-max-width: 720px;
+  --content-max-width: 560px;
+  --radius-card: 20px;
+  --radius-pill: 100px;
+  --radius-input: 16px;
 }
 
-/* For simplicity, we disable dark mode overrides for this Indian demographic MVP */
-
-html {
-  height: 100%;
+@media (min-width: 640px) {
+  :root {
+    --page-gutter: 32px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --page-gutter: 40px;
+    --section-max-width: 960px;
+    --content-max-width: 640px;
+  }
 }
 
 html,
@@ -20,13 +43,13 @@ body {
 
 body {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
   color: var(--foreground);
   background: var(--background);
-  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 * {
@@ -44,4 +67,72 @@ button {
   cursor: pointer;
   border: none;
   font-family: inherit;
+}
+
+/* ── Shared branded logo ────────────────────────────── */
+.brandLogo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.brandLogoIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--primary-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 900;
+  color: white;
+  box-shadow: 0 4px 16px var(--primary-glow);
+  flex-shrink: 0;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+
+.brandLogoText {
+  display: flex;
+  flex-direction: column;
+}
+
+.brandLogoName {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: inherit;
+  line-height: 1.15;
+}
+
+.brandLogoPowered {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.7;
+  margin-top: 1px;
+}
+
+/* White variant for use on gradient backgrounds */
+.brandLogo--light .brandLogoIcon {
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+}
+.brandLogo--light .brandLogoName {
+  color: white;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.brandLogo--light .brandLogoPowered {
+  color: rgba(255,255,255,0.85);
+  opacity: 1;
+}
+
+/* Green variant for use on light backgrounds */
+.brandLogo--dark .brandLogoName {
+  color: var(--primary);
+}
+.brandLogo--dark .brandLogoPowered {
+  color: #475569;
 }

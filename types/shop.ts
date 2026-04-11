@@ -13,7 +13,12 @@ export interface Shop {
   opening_hours?: string
   products: Product[]
   address?: string
+  google_maps_url?: string
   tagline?: string
+  about_us?: string
+  features?: string[]
+  testimonials?: { name: string; text: string; rating?: number }[]
+  metadata?: Record<string, any>
   created_at?: string
   updated_at?: string
 }

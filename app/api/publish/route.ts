@@ -1,15 +1,32 @@
 import type { NextRequest } from 'next/server'
 import type { Shop } from '@/types/shop'
 import { createServiceClient } from '@/lib/supabase/server'
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
+
+// Allow 5 publish requests per IP per hour.
+// One legitimate user creates one shop per session. 5 is generous for retries.
+const PUBLISH_RATE_LIMIT = 5
 
 export async function POST(req: NextRequest): Promise<Response> {
-  let shop: Partial<Shop>
+  const ip = getClientIp(req)
+  const rl = checkRateLimit(`publish:${ip}`, PUBLISH_RATE_LIMIT)
+  if (!rl.allowed) {
+    const retryMins = Math.ceil(rl.retryAfterMs / 60000)
+    return Response.json(
+      { error: `Too many requests. Please wait ${retryMins} minute(s) before trying again.` },
+      { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.retryAfterMs / 1000)) } }
+    )
+  }
+
+  let body: Partial<Shop> & { draftId?: string }
 
   try {
-    shop = await req.json()
+    body = await req.json()
   } catch {
     return Response.json({ error: 'Invalid JSON body' }, { status: 400 })
   }
+
+  const { draftId, ...shop } = body
 
   if (!shop.shop_name || !shop.phone_number) {
     return Response.json(
@@ -54,7 +71,12 @@ export async function POST(req: NextRequest): Promise<Response> {
     opening_hours: shop.opening_hours || null,
     products: shop.products || [],
     address: shop.address || null,
+    google_maps_url: shop.google_maps_url || null,
     tagline: shop.tagline || null,
+    about_us: shop.about_us || null,
+    features: shop.features || [],
+    testimonials: shop.testimonials || [],
+    metadata: shop.metadata || {},
   }
 
   const { error: insertError } = await supabase
@@ -66,7 +88,22 @@ export async function POST(req: NextRequest): Promise<Response> {
     return Response.json({ error: 'Failed to save shop' }, { status: 500 })
   }
 
-  // 4. Return success
+  // 4. Mark draft as published (best-effort — failure does not block the user)
+  if (draftId) {
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+    if (UUID_RE.test(draftId)) {
+      const { error: draftError } = await supabase
+        .from('drafts')
+        .update({ status: 'published' })
+        .eq('id', draftId)
+      
+      if (draftError) {
+        console.warn('[api/publish] Draft status update failed:', draftError.message)
+      }
+    }
+  }
+
+  // 5. Return success
   return Response.json({
     slug: finalSlug,
     url: `/shops/${finalSlug}`,

@@ -22,31 +22,34 @@ export function NavShareButton({ className }: { className: string }) {
   )
 }
 
-export function StoreStatusIndicator({ 
-  openingHours, 
-  itemClassName, 
-  dotClassName 
-}: { 
-  openingHours: string;
-  itemClassName: string;
-  dotClassName: string;
+export function StoreStatusIndicator({
+  openingHours,
+  itemClassName,
+  dotClassName,
+}: {
+  openingHours: string
+  itemClassName: string
+  dotClassName: string
 }) {
   const [isCurrentlyOpen, setIsCurrentlyOpen] = useState(true)
 
   useEffect(() => {
-    // Check local time (India Standard Time)
-    const currentHourIST = new Date().getUTCHours() + 5.5
-    const normalizedHour = currentHourIST >= 24 ? currentHourIST - 24 : currentHourIST
-    setIsCurrentlyOpen(normalizedHour >= 9 && normalizedHour < 21)
-    
-    // Periodically update the status every minute
+    const timer = setTimeout(() => {
+      const currentHourIST = new Date().getUTCHours() + 5.5
+      const normalizedHour = currentHourIST >= 24 ? currentHourIST - 24 : currentHourIST
+      setIsCurrentlyOpen(normalizedHour >= 9 && normalizedHour < 21)
+    }, 0)
+
     const interval = setInterval(() => {
       const h = new Date().getUTCHours() + 5.5
       const n = h >= 24 ? h - 24 : h
       setIsCurrentlyOpen(n >= 9 && n < 21)
     }, 60000)
-    
-    return () => clearInterval(interval)
+
+    return () => {
+      clearTimeout(timer)
+      clearInterval(interval)
+    }
   }, [])
 
   const statusColor = isCurrentlyOpen ? '#10b981' : '#ef4444'
@@ -54,8 +57,8 @@ export function StoreStatusIndicator({
   return (
     <div className={itemClassName}>
       <span>🕒</span> {openingHours}
-      <div 
-        className={dotClassName} 
+      <div
+        className={dotClassName}
         style={{ backgroundColor: statusColor }}
         title={isCurrentlyOpen ? 'Currently Open' : 'Currently Closed'}
       />
@@ -63,21 +66,21 @@ export function StoreStatusIndicator({
   )
 }
 
-export function StoreBottomNav({ 
-  phoneNumber, 
-  whatsappUrl, 
+export function StoreBottomNav({
+  phoneNumber,
+  whatsappUrl,
   whatsappLabel,
   navContainerClass,
   navInnerClass,
   callBtnClass,
-  whatsappBtnClass
-}: { 
-  phoneNumber: string, 
-  whatsappUrl: string, 
-  whatsappLabel: string,
-  navContainerClass: string,
-  navInnerClass: string,
-  callBtnClass: string,
+  whatsappBtnClass,
+}: {
+  phoneNumber: string
+  whatsappUrl: string
+  whatsappLabel: string
+  navContainerClass: string
+  navInnerClass: string
+  callBtnClass: string
   whatsappBtnClass: string
 }) {
   return (
