@@ -11,6 +11,66 @@
   background-size: 24px 24px;
 }
 
+/* ── Themes ── */
+.theme_luxury_dark {
+  background-color: #020617;
+  color: #f8fafc;
+  background-image: radial-gradient(#1e293b 1px, transparent 1px);
+}
+
+.theme_luxury_dark .navLogo {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.1);
+}
+
+.theme_luxury_dark .sectionTitle {
+  color: #f8fafc;
+}
+
+.theme_luxury_dark .facultyCard,
+.theme_luxury_dark .courseCardInner,
+.theme_luxury_dark .aboutCard,
+.theme_luxury_dark .contactCard {
+  background: #0f172a;
+  border-color: #1e293b;
+  color: #e2e8f0;
+}
+
+.theme_glass_classic {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+}
+
+.theme_glass_classic .facultyCard,
+.theme_glass_classic .aboutCard,
+.theme_glass_classic .contactCard {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.theme_minimalist {
+  background-color: #ffffff;
+  background-image: none;
+}
+
+.theme_minimalist .hero {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.theme_minimalist .sectionTitle::after {
+  display: none;
+}
+
+.theme_minimalist .facultyCard,
+.theme_minimalist .courseCardInner,
+.theme_minimalist .aboutCard,
+.theme_minimalist .contactCard {
+  border-radius: 4px;
+  box-shadow: none;
+  border: 1px solid #e2e8f0;
+}
+
 [data-desktop='true'] .container {
   max-width: 480px;
   background-color: #f8fafc;

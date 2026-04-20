@@ -163,9 +163,18 @@ export function DefaultLayout({ shop, heroImage, galleryImages, isPreview = fals
   const hasTestimonials = testimonials.length > 0
   const hasGallery = galleryImages.length > 0
 
+  const metadata = shop.metadata || {}
+  const hasHomeDelivery = !!metadata.home_delivery?.available
+  const paymentMethods = metadata.payment_methods || []
+  const hasReturns = !!metadata.returns_policy?.allowed
+  const specialEvents = metadata.special_events || []
+  
+  const whatsappOrderingEnabled = metadata.whatsapp_ordering?.enabled
+  const finalWhatsappLabel = whatsappOrderingEnabled ? 'Order on WhatsApp 🛒' : whatsappLabel
+
   return (
     <div
-      className={styles.container}
+      className={`${styles.container} ${styles[`theme_${metadata.visual_theme || 'default'}`]}`}
       style={{
         '--theme-header': theme.headerColor,
         '--theme-strip': theme.stripColor,
@@ -199,15 +208,73 @@ export function DefaultLayout({ shop, heroImage, galleryImages, isPreview = fals
       {/* Trust Features Strip */}
       {hasFeatures && (
         <div className={styles.featuresStrip}>
-          {features.map((feat, idx) => (
-            <span key={idx} className={styles.featureBadge}>
-              <span className={styles.featureIcon}>✦</span> {feat}
-            </span>
-          ))}
+          <div className={styles.containerInner}>
+            <div className={styles.featuresList}>
+              {features.map((feat, idx) => (
+                <span key={idx} className={styles.featureBadge}>
+                  <span className={styles.featureIcon}>✦</span> {feat}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Robust Meta Strip: Payments, Returns, Delivery */}
+      {(paymentMethods.length > 0 || hasReturns || hasHomeDelivery) && (
+        <div className={styles.trustBadgesRow}>
+          <div className={styles.containerInner}>
+            <div className={styles.trustBadgesGrid}>
+              {hasHomeDelivery && (
+                <div className={styles.trustBadge}>
+                  <span className={styles.trustIcon}>🚚</span>
+                  <div className={styles.trustText}>
+                    <span className={styles.trustLabel}>Home Delivery</span>
+                    {metadata.home_delivery?.radius_km && <span className={styles.trustSubtext}>Up to {metadata.home_delivery.radius_km} km</span>}
+                  </div>
+                </div>
+              )}
+              {hasReturns && (
+                <div className={styles.trustBadge}>
+                  <span className={styles.trustIcon}>🔁</span>
+                  <div className={styles.trustText}>
+                    <span className={styles.trustLabel}>Easy Returns</span>
+                    {metadata.returns_policy?.condition && <span className={styles.trustSubtext}>{metadata.returns_policy.condition}</span>}
+                  </div>
+                </div>
+              )}
+              {paymentMethods.length > 0 && (
+                <div className={styles.trustBadge}>
+                  <span className={styles.trustIcon}>💸</span>
+                  <div className={styles.trustText}>
+                    <span className={styles.trustLabel}>Payments</span>
+                    <span className={styles.trustSubtext}>{paymentMethods.slice(0, 2).join(', ')}...</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
       <main className={styles.mainContent}>
+
+        {/* Special Events / Offers */}
+        {specialEvents.length > 0 && (
+          <section className={styles.section}>
+            <div className={styles.eventsGrid}>
+              {specialEvents.map((ev, i) => (
+                <div key={i} className={styles.eventCard}>
+                  <div className={styles.eventIcon}>🎉</div>
+                  <div className={styles.eventInfo}>
+                    <h3 className={styles.eventTitle}>{ev.title}</h3>
+                    {ev.description && <p className={styles.eventDesc}>{ev.description}</p>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* About Us */}
         {shop.about_us && (
@@ -367,6 +434,27 @@ export function DefaultLayout({ shop, heroImage, galleryImages, isPreview = fals
           )
         })()}
 
+        {/* Custom Metadata Render */}
+        {shop.metadata?.custom && Object.keys(shop.metadata.custom).length > 0 && (
+          <section className={styles.section}>
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>Additional Information</h2>
+              <div className={styles.sectionDivider} />
+            </div>
+            <div className={styles.contactCard}>
+              {Object.entries(shop.metadata.custom).map(([key, value]) => (
+                <div key={key} className={styles.contactRow} style={{ alignItems: 'flex-start' }}>
+                  <div className={styles.contactIcon}>✨</div>
+                  <div className={styles.contactText}>
+                    <strong>{key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}: </strong>
+                    {String(value)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
       </main>
 
       {!isPreview && shop.slug && (
@@ -381,11 +469,11 @@ export function DefaultLayout({ shop, heroImage, galleryImages, isPreview = fals
       <StoreBottomNav
         phoneNumber={shop.phone_number}
         whatsappUrl={whatsappUrl}
-        whatsappLabel={whatsappLabel}
+        whatsappLabel={finalWhatsappLabel}
         navContainerClass={styles.bottomNav}
         navInnerClass={styles.navInner}
         callBtnClass={styles.callBtn}
-        whatsappBtnClass={styles.whatsappBtn}
+        whatsappBtnClass={whatsappOrderingEnabled ? styles.whatsappOrderingBtn : styles.whatsappBtn}
       />
     </div>
   )

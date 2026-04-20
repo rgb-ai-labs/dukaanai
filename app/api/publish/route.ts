@@ -79,13 +79,18 @@ export async function POST(req: NextRequest): Promise<Response> {
     metadata: shop.metadata || {},
   }
 
-  const { error: insertError } = await supabase
+  const { data: insertedData, error: insertError } = await supabase
     .from('shops')
     .insert(insertPayload)
+    .select('edit_token')
+    .single()
 
   if (insertError) {
     console.error('Supabase insert failed:', insertError)
-    return Response.json({ error: 'Failed to save shop' }, { status: 500 })
+    return Response.json(
+      { error: `Failed to save shop: ${insertError.message}` }, 
+      { status: 500 }
+    )
   }
 
   // 4. Mark draft as published (best-effort — failure does not block the user)
@@ -107,5 +112,74 @@ export async function POST(req: NextRequest): Promise<Response> {
   return Response.json({
     slug: finalSlug,
     url: `/shops/${finalSlug}`,
+    editToken: insertedData?.edit_token
+  })
+}
+
+export async function PUT(req: NextRequest): Promise<Response> {
+  const ip = getClientIp(req)
+  const rl = checkRateLimit(`publish_update:${ip}`, PUBLISH_RATE_LIMIT)
+  if (!rl.allowed) {
+    const retryMins = Math.ceil(rl.retryAfterMs / 60000)
+    return Response.json({ error: `Too many requests. Please wait ${retryMins} min.` }, { status: 429 })
+  }
+
+  let body: Partial<Shop> & { editToken?: string }
+  try {
+    body = await req.json()
+  } catch {
+    return Response.json({ error: 'Invalid JSON body' }, { status: 400 })
+  }
+
+  const { editToken, ...shopUpdate } = body
+
+  if (!shopUpdate.slug || !editToken) {
+    return Response.json({ error: 'slug and editToken are required' }, { status: 400 })
+  }
+
+  const supabase = await createServiceClient()
+
+  // 1. Verify token & existence
+  const { data: existingShop } = await supabase
+    .from('shops')
+    .select('id, edit_token')
+    .eq('slug', shopUpdate.slug)
+    .maybeSingle()
+
+  if (!existingShop) return Response.json({ error: 'Shop not found' }, { status: 404 })
+  if (existingShop.edit_token !== editToken) return Response.json({ error: 'Unauthorized to edit this shop' }, { status: 403 })
+
+  // 2. Update database (do not update slug or edit_token)
+  const updatePayload = {
+    shop_name: shopUpdate.shop_name,
+    shop_category: shopUpdate.shop_category,
+    phone_number: shopUpdate.phone_number,
+    opening_hours: shopUpdate.opening_hours,
+    products: shopUpdate.products || [],
+    address: shopUpdate.address,
+    google_maps_url: shopUpdate.google_maps_url,
+    tagline: shopUpdate.tagline,
+    about_us: shopUpdate.about_us,
+    features: shopUpdate.features,
+    testimonials: shopUpdate.testimonials,
+    metadata: shopUpdate.metadata,
+  }
+
+  const { error: updateError } = await supabase
+    .from('shops')
+    .update(updatePayload)
+    .eq('slug', shopUpdate.slug)
+
+  if (updateError) {
+    console.error('Supabase update failed:', updateError)
+    return Response.json(
+      { error: `Failed to update shop: ${updateError.message}` }, 
+      { status: 500 }
+    )
+  }
+
+  return Response.json({
+    slug: shopUpdate.slug,
+    url: `/shops/${shopUpdate.slug}`,
   })
 }

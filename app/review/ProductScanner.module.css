@@ -1,0 +1,164 @@
+/* ── Container ──────────────────────────────────────────────────── */
+.scanBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 100px;
+  border: 1.5px solid var(--primary);
+  background: rgba(16, 185, 129, 0.08);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  user-select: none;
+  font-family: inherit;
+}
+
+.scanBtn:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.15);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+}
+
+.scanBtn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.scanBtn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Camera icon */
+.cameraIcon {
+  font-size: 15px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* ── Scanning overlay (full-screen feedback on mobile) ─────────── */
+.scanOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Scanning card ──────────────────────────────────────────────── */
+.scanCard {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 24px;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(320px, 88vw);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+/* ── Image preview thumbnail ────────────────────────────────────── */
+.previewThumb {
+  width: 100px;
+  height: 100px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+}
+
+/* ── Spinner ────────────────────────────────────────────────────── */
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(16, 185, 129, 0.2);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.scanningText {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.scanningSubtext {
+  font-size: 12px;
+  color: #6b7280;
+  text-align: center;
+}
+
+/* ── Result state ───────────────────────────────────────────────── */
+.successIcon {
+  font-size: 36px;
+  animation: pop 0.3s ease;
+}
+
+@keyframes pop {
+  0%   { transform: scale(0.6); opacity: 0; }
+  70%  { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.resultText {
+  font-size: 16px;
+  font-weight: 700;
+  color: #10b981;
+  text-align: center;
+}
+
+.resultDetail {
+  font-size: 13px;
+  color: #4b5563;
+  text-align: center;
+}
+
+/* ── Error state ────────────────────────────────────────────────── */
+.errorIcon {
+  font-size: 36px;
+}
+
+.errorText {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ef4444;
+  text-align: center;
+}
+
+.retryBtn {
+  margin-top: 4px;
+  padding: 8px 20px;
+  border-radius: 100px;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #ef4444;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* ── Hidden file input ──────────────────────────────────────────── */
+.hiddenInput {
+  display: none;
+}

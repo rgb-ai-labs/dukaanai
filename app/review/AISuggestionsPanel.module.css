@@ -1,0 +1,439 @@
+/* ═══════════════════════════════════════════════════════════
+   AI SUGGESTIONS PANEL — Mobile-first
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Panel Container ───────────────────────────────────── */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 0 20px;
+}
+
+/* Desktop: scrollable sticky inner */
+@media (min-width: 900px) {
+  .panelSticky {
+    position: sticky;
+    top: 76px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-right: 2px;
+  }
+
+  .panelSticky::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ── Header ────────────────────────────────────────────── */
+.panelHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 0 0;
+}
+
+@media (min-width: 900px) {
+  .panelHeader {
+    padding: 20px 20px 0;
+  }
+}
+
+.panelTitle {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--foreground);
+  letter-spacing: -0.3px;
+  flex: 1;
+  line-height: 1.2;
+}
+
+@media (min-width: 900px) {
+  .panelTitle {
+    font-size: 16px;
+  }
+}
+
+.panelBadge {
+  font-size: 10px;
+  font-weight: 800;
+  background: var(--primary-gradient);
+  color: white;
+  padding: 3px 10px;
+  border-radius: 99px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.panelSubtitle {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+  line-height: 1.55;
+  padding: 0;
+}
+
+@media (min-width: 900px) {
+  .panelSubtitle {
+    font-size: 13px;
+    padding: 0 20px;
+  }
+}
+
+/* ── Loading State ─────────────────────────────────────── */
+.loadingState {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+}
+
+@media (min-width: 900px) {
+  .loadingState {
+    padding: 0 20px;
+  }
+}
+
+.skeletonCard {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 14px;
+  height: 88px;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.loadingLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 700;
+  padding: 0;
+}
+
+@media (min-width: 900px) {
+  .loadingLabel {
+    font-size: 13px;
+    padding: 0 20px;
+  }
+}
+
+.dotsSpinner {
+  display: flex;
+  gap: 4px;
+}
+
+.dotsSpinner span {
+  width: 5px;
+  height: 5px;
+  background: var(--primary);
+  border-radius: 50%;
+  animation: dotBounce 1.2s infinite ease-in-out;
+}
+
+.dotsSpinner span:nth-child(2) { animation-delay: 0.2s; }
+.dotsSpinner span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dotBounce {
+  0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+/* ── Error State ───────────────────────────────────────── */
+.errorState {
+  margin: 0;
+  padding: 14px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  font-size: 13px;
+  color: #b91c1c;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ── Cards List ────────────────────────────────────────── */
+.cardsList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0 0;
+}
+
+@media (min-width: 900px) {
+  .cardsList {
+    gap: 12px;
+    padding: 4px 20px 0;
+  }
+}
+
+/* ── Suggestion Card ───────────────────────────────────── */
+.suggestionCard {
+  background: white;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  animation: cardSlideIn 0.35s ease forwards;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+@media (min-width: 900px) {
+  .suggestionCard {
+    padding: 16px;
+  }
+}
+
+/* staggered entrance */
+.suggestionCard:nth-child(1) { animation-delay: 0.05s; }
+.suggestionCard:nth-child(2) { animation-delay: 0.12s; }
+.suggestionCard:nth-child(3) { animation-delay: 0.19s; }
+.suggestionCard:nth-child(4) { animation-delay: 0.26s; }
+.suggestionCard:nth-child(5) { animation-delay: 0.33s; }
+
+@keyframes cardSlideIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.suggestionCard:hover {
+  border-color: rgba(16, 185, 129, 0.5);
+  box-shadow: 0 4px 20px var(--primary-glow);
+}
+
+.suggestionCard.accepted {
+  background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+  border-color: #86efac;
+}
+
+/* ── Card Top Row ──────────────────────────────────────── */
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.cardIcon {
+  font-size: 22px;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.cardBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.cardTitle {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--foreground);
+  margin-bottom: 3px;
+  line-height: 1.3;
+}
+
+@media (min-width: 900px) {
+  .cardTitle {
+    font-size: 14px;
+  }
+}
+
+.cardDesc {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* ── Accepted state ────────────────────────────────────── */
+.acceptedTick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #16a34a;
+  padding: 8px 14px;
+  background: #dcfce7;
+  border-radius: 99px;
+  justify-content: center;
+}
+
+/* ── Expanded fields ───────────────────────────────────── */
+.fieldsExpanded {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 10px;
+}
+
+.fieldRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fieldLabel {
+  font-size: 10px;
+  font-weight: 800;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.fieldInput,
+.fieldTextarea {
+  padding: 9px 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--foreground);
+  background: #f8fafc;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  font-weight: 500;
+  width: 100%;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.fieldTextarea {
+  resize: vertical;
+  min-height: 64px;
+  line-height: 1.5;
+}
+
+.fieldInput:focus,
+.fieldTextarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: white;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+/* ── Action Buttons ────────────────────────────────────── */
+.cardActions {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.addBtn {
+  flex: 1;
+  padding: 10px 12px;
+  background: var(--primary-gradient);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+  line-height: 1.2;
+  min-height: 40px;
+}
+
+.addBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px var(--primary-glow);
+}
+
+.addBtn:active {
+  transform: translateY(1px);
+}
+
+.addBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.dismissBtn {
+  padding: 10px 12px;
+  background: #f1f5f9;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+  color: #94a3b8;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  min-width: 40px;
+  font-family: inherit;
+}
+
+.dismissBtn:hover {
+  background: #fee2e2;
+  color: #ef4444;
+}
+
+/* ── More Ideas Button ─────────────────────────────────── */
+.moreBtn {
+  margin: 4px 0 0;
+  padding: 12px;
+  background: transparent;
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  font-family: inherit;
+}
+
+@media (min-width: 900px) {
+  .moreBtn {
+    margin: 4px 20px 0;
+    width: calc(100% - 40px);
+  }
+}
+
+.moreBtn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: #f0fdf4;
+}
+
+.moreBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Empty State ───────────────────────────────────────── */
+.emptyState {
+  padding: 20px 0;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+}

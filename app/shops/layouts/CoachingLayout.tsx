@@ -49,8 +49,11 @@ export default function CoachingLayout({ shop, heroImage, galleryImages, isPrevi
     }
   }
 
+  const visualTheme = metadata.visual_theme || 'default'
+  const themeClass = styles[`theme_${visualTheme}`] || ''
+
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${themeClass}`}>
       {/* AEO / SEO Structured Data */}
       <script
         type="application/ld+json"
@@ -260,6 +263,27 @@ export default function CoachingLayout({ shop, heroImage, galleryImages, isPrevi
             </section>
           )
         })()}
+
+        {/* Custom Metadata Render */}
+        {shop.metadata?.custom && Object.keys(shop.metadata.custom).length > 0 && (
+          <section className={styles.section}>
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>Additional Information</h2>
+            </div>
+            <div className={`${styles.contactCard} ${styles.glassCard}`}>
+              {Object.entries(shop.metadata.custom).map(([key, value]) => (
+                <div key={key} className={styles.contactRow} style={{ alignItems: 'flex-start' }}>
+                  <div className={styles.contactIcon}>✨</div>
+                  <div className={styles.contactText}>
+                    <strong>{key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}: </strong>
+                    {String(value)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
       </main>
 
       {!isPreview && shop.slug && (

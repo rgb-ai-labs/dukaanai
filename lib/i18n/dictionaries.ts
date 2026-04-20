@@ -95,7 +95,12 @@ export const dictionaries = {
       errShopNameReq: 'Shop ka naam zaroori hai',
       errPhoneReq: 'Phone number zaroori hai',
       errGeneral: 'Preview generate karne mein error aaya',
-      errPhoneLength: 'Phone Number exact 10 digit ka hona chahiye.'
+      errPhoneLength: 'Phone Number exact 10 digit ka hona chahiye.',
+      lblVisualTheme: 'Storefront Style',
+      theme_default: 'Standard',
+      theme_luxury_dark: 'Luxury Dark',
+      theme_glass_classic: 'Glassmorphism',
+      theme_minimalist: 'Minimalist'
     }
   },
   en: {
@@ -192,7 +197,12 @@ export const dictionaries = {
       errShopNameReq: 'Shop Name is required',
       errPhoneReq: 'Phone number is required',
       errGeneral: 'Error generating preview',
-      errPhoneLength: 'Phone Number must be exactly 10 digits.'
+      errPhoneLength: 'Phone Number must be exactly 10 digits.',
+      lblVisualTheme: 'Storefront Style',
+      theme_default: 'Standard',
+      theme_luxury_dark: 'Luxury Dark',
+      theme_glass_classic: 'Glassmorphism',
+      theme_minimalist: 'Minimalist'
     }
   },
   hi: {
@@ -289,7 +299,12 @@ export const dictionaries = {
       errShopNameReq: 'दुकान का नाम आवश्यक है',
       errPhoneReq: 'फोन नंबर आवश्यक है',
       errGeneral: 'प्रीव्यू बनाने में त्रुटि आई',
-      errPhoneLength: 'फोन नंबर ठीक 10 अंकों का होना चाहिए।'
+      errPhoneLength: 'फोन नंबर ठीक 10 अंकों का होना चाहिए।',
+      lblVisualTheme: 'स्टोरफ्रंट स्टाइल',
+      theme_default: 'स्टैंडर्ड',
+      theme_luxury_dark: 'लक्ज़री डार्क',
+      theme_glass_classic: 'ग्लासमॉर्फ़िज़्म',
+      theme_minimalist: 'मिनिमलिस्ट'
     }
   }
 };

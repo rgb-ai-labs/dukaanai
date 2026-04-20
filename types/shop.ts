@@ -4,6 +4,30 @@ export interface Product {
   unit?: string // e.g. "per kg", "per piece", "per bottle"
 }
 
+export interface ShopMetadata extends Record<string, any> {
+  // Delivery & Fulfillment
+  home_delivery?: { available: boolean; radius_km?: number; minimum_order?: number; delivery_fee?: number }
+  
+  // Payments
+  payment_methods?: string[] // e.g., ["UPI", "Cash", "Card", "Wallet"]
+  
+  // Marketing & Engagement
+  special_events?: { title: string; description?: string; date?: string; discount_code?: string }[]
+  whatsapp_ordering?: { enabled: boolean; custom_message?: string }
+  
+  // Policies & Trust
+  returns_policy?: { allowed: boolean; days?: number; condition?: string }
+  
+  // Socials / Web Links
+  social_links?: { platform: string; url: string }[]
+
+  // UI Customization
+  visual_theme?: 'default' | 'luxury_dark' | 'glass_classic' | 'minimalist'
+  
+  // Legacy fallback for any arbitrary structured JSON inserted dynamically
+  custom?: Record<string, any>
+}
+
 export interface Shop {
   id?: string
   slug: string
@@ -18,7 +42,7 @@ export interface Shop {
   about_us?: string
   features?: string[]
   testimonials?: { name: string; text: string; rating?: number }[]
-  metadata?: Record<string, any>
+  metadata?: ShopMetadata
   created_at?: string
   updated_at?: string
 }
